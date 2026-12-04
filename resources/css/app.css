@@ -1,0 +1,21 @@
+@import "bootstrap/dist/css/bootstrap.min.css";
+
+:root {
+    --navy: #15304a;
+    --teal: #2a8790;
+    --surface: #f4f7fa;
+}
+body { background: var(--surface); color: #263746; font-size: 14px; }
+.app-header { background: var(--navy); color: white; border-bottom: 3px solid var(--teal); }
+.app-header h1 { font-size: 1.25rem; margin: 0; }
+.card { border: 1px solid #dfe7ed; border-radius: 8px; box-shadow: 0 2px 8px rgba(21,48,74,.04); }
+.card-header { background: white; font-weight: 700; color: var(--navy); border-bottom: 1px solid #e8eef2; }
+.metric { border-left: 4px solid var(--teal); }
+.metric-value { font-size: 1.55rem; font-weight: 700; color: var(--navy); }
+.dropzone { border: 2px dashed #91aabd; border-radius: 8px; background: #fbfdfe; min-height: 150px; }
+.dropzone.dragover { background: #edf8f9; border-color: var(--teal); }
+.table th { white-space: nowrap; background: #edf2f6; color: var(--navy); }
+.status-valid { color: #157347; }.status-warnings { color: #9a6700; }.status-invalid { color: #b02a37; }
+.btn-primary { background: var(--teal); border-color: var(--teal); }
+.btn-primary:hover { background: #1f747c; border-color: #1f747c; }
+.preview-table { max-height: 430px; overflow: auto; }
