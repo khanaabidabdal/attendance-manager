@@ -56,31 +56,45 @@
                 </div>
             </div>
             <div class="card">
-                <div class="card-header d-flex justify-content-between">Date selection
+                <div class="card-header d-flex justify-content-between">Attendance filters
                     <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#quickDates">Quick selections</button>
                 </div>
                 <div class="card-body">
                     <form method="POST" action="{{ route('attendance.preview') }}">
                         @csrf
-                        <select class="form-select mb-2" name="mode" id="mode">
-                            <option value="single">Single date</option><option value="range">Date range</option>
+                        <select class="form-select mb-3" name="mode" id="mode">
+                            <option value="all" @selected($filters['mode']==='all')>All dates</option>
+                            <option value="single" @selected($filters['mode']==='single')>Single date</option>
+                            <option value="range" @selected($filters['mode']==='range')>Date range</option>
                         </select>
-                        <div class="row g-2 mb-2">
-                            <div class="col"><label class="form-label">Date / Start</label><input class="form-control" type="date" name="date" id="date_input"></div>
-                            <div class="col"><label class="form-label">End</label><input class="form-control" type="date" name="end"></div>
-                            <input type="hidden" name="start" id="range_start">
+                        <div class="row g-2 mb-2" id="single-date-field">
+                            <div class="col"><label class="form-label">Date</label><input class="form-control" type="date" name="date" value="{{ $filters['mode']==='single' ? $filters['start'] : '' }}"></div>
+                        </div>
+                        <div class="row g-2 mb-2" id="range-date-fields">
+                            <div class="col"><label class="form-label">Start date</label><input class="form-control" type="date" name="start" value="{{ $filters['mode']==='range' ? $filters['start'] : '' }}"></div>
+                            <div class="col"><label class="form-label">End date</label><input class="form-control" type="date" name="end" value="{{ $filters['mode']==='range' ? $filters['end'] : '' }}"></div>
                         </div>
                         <div class="collapse mb-2" id="quickDates">
                             <button class="btn btn-sm btn-outline-secondary me-1 mb-1" type="button" data-quick="today">Today</button>
                             <button class="btn btn-sm btn-outline-secondary me-1 mb-1" type="button" data-quick="yesterday">Yesterday</button>
                             <button class="btn btn-sm btn-outline-secondary me-1 mb-1" type="button" data-quick="7">Last 7 days</button>
                             <button class="btn btn-sm btn-outline-secondary me-1 mb-1" type="button" data-quick="30">Last 30 days</button>
+                            <button class="btn btn-sm btn-outline-secondary me-1 mb-1" type="button" data-quick="current-month">Current month</button>
+                            <button class="btn btn-sm btn-outline-secondary me-1 mb-1" type="button" data-quick="previous-month">Previous month</button>
+                            <button class="btn btn-sm btn-outline-secondary me-1 mb-1" type="button" data-quick="available" data-dates="{{ implode(',', $availableDates) }}" @disabled($availableDates===[])>Available dates</button>
                         </div>
-                        <label class="form-label">Source files</label>
-                        <select class="form-select mb-3" name="sources[]" multiple size="4">
-                            @foreach($sources as $source)<option value="{{ $source['id'] }}">{{ $source['filename'] }}</option>@endforeach
+                        <label class="form-label" for="pins">Employee PINs <span class="text-secondary">(optional, comma-separated)</span></label>
+                        <input class="form-control mb-2" id="pins" name="pins" list="available-pins" value="{{ $filters['pins'] }}" placeholder="All employees or e.g. 003936, 3937">
+                        <datalist id="available-pins">@foreach($availablePins as $pin)<option value="{{ $pin }}"></option>@endforeach</datalist>
+                        <label class="form-label">Machines <span class="text-secondary">(optional)</span></label>
+                        <select class="form-select mb-2" name="machines[]" multiple size="3">
+                            @foreach($availableMachines as $machine)<option value="{{ $machine }}" @selected(in_array($machine, $filters['machines'] ?? [], true))>{{ $machine }}</option>@endforeach
                         </select>
-                        <button class="btn btn-primary">Apply selection</button>
+                        <label class="form-label">Source files <span class="text-secondary">(none selected means all)</span></label>
+                        <select class="form-select mb-3" name="sources[]" multiple size="4">
+                            @foreach($sources as $source)<option value="{{ $source['id'] }}" @selected(in_array($source['id'], $filters['sources'] ?? [], true))>{{ $source['display_name'] ?? $source['filename'] }}</option>@endforeach
+                        </select>
+                        <button class="btn btn-primary">Apply filters</button>
                     </form>
                 </div>
             </div>
@@ -90,7 +104,7 @@
                 <div class="card-header">Uploaded file analysis</div>
                 <div class="table-responsive">
                     <table class="table table-sm align-middle mb-0">
-                        <thead><tr><th>Filename</th><th>Machine</th><th>Sensor</th><th>Size</th><th>Rows</th><th>Valid / Invalid</th><th>Earliest</th><th>Latest</th><th>Dates</th><th>Duplicates</th><th>Status</th></tr></thead>
+                        <thead><tr><th>Filename</th><th>Machine</th><th>Sensor</th><th>Size</th><th>Rows</th><th>Valid / Invalid dates</th><th>Missing attrs</th><th>Earliest</th><th>Latest</th><th>Dates</th><th>Duplicates</th><th>Status</th></tr></thead>
                         <tbody>
                         @forelse($sources as $source)
                             @php $a=$source['analysis'] ?? []; @endphp
@@ -100,20 +114,22 @@
                                 <td>{{ is_array($a['sensors']??null)?implode(', ', $a['sensors']):'—' }}</td>
                                 <td>{{ number_format($source['size']) }} B</td>
                                 <td>{{ $a['total']??'—' }}</td>
-                                <td>{{ ($a['valid']??0).' / '.count($a['invalid']??[]) }}</td>
+                                <td>{{ ($a['valid']??0).' / '.($a['invalid']??0) }}</td>
+                                <td>{{ $a['missing_attributes']??0 }}</td>
                                 <td>{{ $a['earliest']??'—' }}</td><td>{{ $a['latest']??'—' }}</td>
                                 <td>{{ $a['distinct_dates']??'—' }}</td><td>{{ $a['duplicates']??0 }}</td>
                                 <td class="status-{{ strtolower($source['status']) }}">{{ $source['status'] }}{{ $source['error']?' — '.e($source['error']):'' }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="11" class="text-center text-secondary py-4">No files uploaded.</td></tr>
+                            <tr><td colspan="12" class="text-center text-secondary py-4">No files uploaded.</td></tr>
                         @endforelse
                         </tbody>
                     </table>
                 </div>
             </div>
             <div class="card mb-3">
-                <div class="card-header d-flex justify-content-between">Attendance preview
+                <div class="card-header d-flex justify-content-between align-items-center">Attendance preview
+                    <span class="small text-secondary">{{ number_format($summary['matching']) }} matches · {{ number_format($summary['employees']) }} employees · {{ number_format($summary['machines']) }} machines</span>
                     <form method="POST" action="{{ route('attendance.clear') }}">@csrf<button class="btn btn-sm btn-outline-danger">Clear batch</button></form>
                 </div>
                 <div class="preview-table table-responsive">
@@ -124,6 +140,15 @@
                         </tbody>
                     </table>
                 </div>
+                <div class="card-footer small text-secondary">
+                    Sources: {{ implode(', ', $summary['sources']) ?: '—' }}<br>
+                    Machines: {{ implode(', ', $summary['machine_names']) ?: '—' }}
+                    <span class="float-end">Page {{ $page }} of {{ $pages }}</span>
+                    <nav class="mt-2" aria-label="Preview pages">
+                        @if($page > 1)<a class="btn btn-sm btn-outline-secondary" href="{{ route('attendance.index', ['page'=>$page-1]) }}">Previous</a>@endif
+                        @if($page < $pages)<a class="btn btn-sm btn-outline-secondary" href="{{ route('attendance.index', ['page'=>$page+1]) }}">Next</a>@endif
+                    </nav>
+                </div>
             </div>
             <div class="card">
                 <div class="card-header">Export configuration</div>
@@ -131,22 +156,25 @@
                     <div class="row g-2">
                         <div class="col-md-4">
                             <form method="POST" action="{{ route('export.xml') }}">@csrf
-                                <input type="hidden" name="dates" value="{{ implode(',', $dates) }}">
+                                @include('attendance.export-filters')
+                                <label class="form-check mb-1"><input class="form-check-input" type="checkbox" name="split_pins" value="1"> Separate selected PINs</label>
                                 <button class="btn btn-outline-primary w-100">Download XML</button>
                             </form>
                         </div>
                         <div class="col-md-4">
                             <form method="POST" action="{{ route('export.excel') }}">@csrf
-                                <input type="hidden" name="dates" value="{{ implode(',', $dates) }}">
+                                @include('attendance.export-filters')
                                 <label class="form-check mb-1"><input class="form-check-input" type="checkbox" name="combined" value="1"> Combined workbook</label>
+                                <label class="form-check mb-1"><input class="form-check-input" type="checkbox" name="split_pins" value="1"> Separate selected PINs</label>
                                 <button class="btn btn-outline-primary w-100">Download Excel</button>
                             </form>
                         </div>
                         <div class="col-md-4">
                             <form method="POST" action="{{ route('export.zip') }}">@csrf
-                                <input type="hidden" name="dates" value="{{ implode(',', $dates) }}">
+                                @include('attendance.export-filters')
                                 <select class="form-select mb-1" name="bundle"><option value="both">XML & Excel</option><option value="xml">XML only</option><option value="excel">Excel only</option></select>
                                 <label class="form-check mb-1"><input class="form-check-input" type="checkbox" name="generate_empty" value="1" checked> Empty date files</label>
+                                <label class="form-check mb-1"><input class="form-check-input" type="checkbox" name="split_pins" value="1"> Separate selected PINs</label>
                                 <button class="btn btn-primary w-100">Create ZIP bundle</button>
                             </form>
                         </div>

@@ -12,6 +12,7 @@
 </METADATA>
 <ROWDATA>
 <ROW Pin="0001" sTime="06:45" MachineName="Factory1" checktype="I" sensorid="102" sDate="25/08/2025"/>
+<ROW Pin="0001" sTime="06:45" MachineName="Factory1" checktype="I" sensorid="102" sDate="25/08/2025"/>
 <ROW Pin="0001" sTime="17:15" MachineName="Factory1" checktype="O" sensorid="102" sDate="25/08/2025"/>
 <ROW Pin="0002" sTime="07:00" MachineName="Factory1" checktype="i" sensorid="102" sDate="26/08/2025"/>
 <ROW Pin="0003" sTime="17:21" MachineName="Factory1" checktype="||" sensorid="||" sDate="||"/>

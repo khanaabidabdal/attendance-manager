@@ -4,7 +4,7 @@ namespace App\Services;
 
 class XmlExportService
 {
-    public function generate(array $analysis, array $rows): string
+    public function generate(array $analysis, iterable $rows): string
     {
         $declaration = $analysis['declaration'] ?: '<?xml version="1.0" standalone="yes"?>';
         $root = 'DATAPACKET'.($analysis['root_attributes'] ? ' '.$analysis['root_attributes'] : '');
@@ -28,6 +28,10 @@ class XmlExportService
     {
         $name = preg_replace('/[<>:"\/\\\\|?*\x00-\x1F]/', '_', basename($name));
         $name = trim($name, ". ");
+        $stem = strtoupper(pathinfo($name, PATHINFO_FILENAME));
+        if (preg_match('/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/', $stem)) {
+            $name = '_'.$name;
+        }
         return $name ?: 'attendance.xml';
     }
 

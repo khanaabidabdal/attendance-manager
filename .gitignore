@@ -18,6 +18,9 @@
 /public/storage
 /storage/*.key
 /storage/pail
+/storage/app/private/attendance/
+*.xlsx
+*.zip
 /vendor
 Homestead.json
 Homestead.yaml

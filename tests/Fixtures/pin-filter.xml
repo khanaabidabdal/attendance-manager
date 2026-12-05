@@ -1,0 +1,20 @@
+<?xml version="1.0" standalone="yes"?>
+<DATAPACKET Version="2.0">
+<METADATA>
+<FIELDS>
+<FIELD FieldName="Pin" DisplayLabel="Pin" FieldType="String" FieldClass="TField"/>
+<FIELD FieldName="sTime" DisplayLabel="sTime" FieldType="DateTime" FieldClass="TField"/>
+<FIELD FieldName="MachineName" DisplayLabel="MachineName" FieldType="String" FieldClass="TField"/>
+<FIELD FieldName="checktype" DisplayLabel="checktype" FieldType="String" FieldClass="TField"/>
+<FIELD FieldName="sensorid" DisplayLabel="sensorid" FieldType="String" FieldClass="TField"/>
+<FIELD FieldName="sDate" DisplayLabel="sDate" FieldType="Date" FieldClass="TField"/>
+</FIELDS>
+</METADATA>
+<ROWDATA>
+<ROW Pin="3936" sTime="17:15" MachineName="Factory1" checktype="O" sensorid="102" sDate="26/08/2025"/>
+<ROW Pin="3936" sTime="06:45" MachineName="Factory1" checktype="I" sensorid="102" sDate="25/08/2025"/>
+<ROW Pin="13936" sTime="07:00" MachineName="Factory1" checktype="I" sensorid="102" sDate="25/08/2025"/>
+<ROW Pin="39360" sTime="07:05" MachineName="Factory1" checktype="I" sensorid="102" sDate="25/08/2025"/>
+<ROW Pin="003936" sTime="07:10" MachineName="Factory2" checktype="I" sensorid="103" sDate="25/08/2025"/>
+</ROWDATA>
+</DATAPACKET>

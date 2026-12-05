@@ -24,25 +24,50 @@ if (dropzone && input) {
 }
 
 const mode = document.querySelector('#mode');
-const startInput = document.querySelector('#range_start');
 const dateInput = document.querySelector('input[name="date"]');
-dateInput?.addEventListener('change', () => {
-    const rangeStart = document.querySelector('#range_start');
-    if (rangeStart) rangeStart.value = dateInput.value;
-});
+const singleField = document.querySelector('#single-date-field');
+const rangeFields = document.querySelector('#range-date-fields');
+const updateDateFields = () => {
+    if (!mode) return;
+    singleField?.classList.toggle('d-none', mode.value !== 'single');
+    rangeFields?.classList.toggle('d-none', mode.value !== 'range');
+};
+mode?.addEventListener('change', updateDateFields);
+updateDateFields();
+
+const localIso = date => [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+].join('-');
 document.querySelectorAll('[data-quick]').forEach(button => button.addEventListener('click', () => {
     const today = new Date();
-    const iso = date => date.toISOString().slice(0, 10);
-    let start = new Date(today);
-    let end = new Date(today);
+    let start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    let end = new Date(start);
     const kind = button.dataset.quick;
     if (kind === 'yesterday') start.setDate(start.getDate() - 1), end = new Date(start);
     if (kind === '7') start.setDate(start.getDate() - 6);
     if (kind === '30') start.setDate(start.getDate() - 29);
-    mode.value = kind === 'today' || kind === 'yesterday' ? 'single' : 'range';
-    dateInput.value = kind === 'today' ? iso(today) : kind === 'yesterday' ? iso(start) : '';
-    startInput.value = iso(start);
-    const endInput = document.querySelector('input[name="end"]');
-    endInput.value = iso(end);
+    if (kind === 'current-month') start = new Date(today.getFullYear(), today.getMonth(), 1);
+    if (kind === 'previous-month') {
+        start = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+        end = new Date(today.getFullYear(), today.getMonth(), 0);
+    }
+
+    if (kind === 'available') {
+        const dates = (button.dataset.dates || '').split(',').filter(Boolean).sort();
+        if (!dates.length) return;
+        mode.value = 'range';
+        document.querySelector('input[name="start"]').value = dates[0];
+        document.querySelector('input[name="end"]').value = dates[dates.length - 1];
+    } else if (kind === 'today' || kind === 'yesterday') {
+        mode.value = 'single';
+        dateInput.value = localIso(start);
+    } else {
+        mode.value = 'range';
+        document.querySelector('input[name="start"]').value = localIso(start);
+        document.querySelector('input[name="end"]').value = localIso(end);
+    }
+    updateDateFields();
 }));
 
