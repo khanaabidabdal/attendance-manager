@@ -30,7 +30,7 @@ A standalone, local-first Laravel 12 application for analyzing ZKTeco uFace800 a
 
 ```bat
 cd C:\laragon\www
-git clone https://github.com/<OWNER>/attendance-xml-manager.git
+git clone https://github.com/khanaabidabdal/attendance-xml-manager.git
 cd attendance-xml-manager
 composer install --no-dev --optimize-autoloader
 copy .env.example .env
@@ -41,7 +41,7 @@ npm run build
 php artisan serve --host=127.0.0.1
 ```
 
-Replace `<OWNER>` with the private repository owner's GitHub username. Ask the repository owner to grant the office account access before cloning. Open `http://127.0.0.1:8000`. Do not bind the development server to the office network.
+Ask the repository owner to grant the office account access before cloning. Open `http://127.0.0.1:8000`. Do not bind the development server to the office network.
 
 Enable `extension=zip` in the active Laragon `php.ini` if not already enabled, restart Laragon PHP, and verify with:
 
