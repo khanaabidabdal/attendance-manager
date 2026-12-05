@@ -30,8 +30,8 @@ A standalone, local-first Laravel 12 application for analyzing ZKTeco uFace800 a
 
 ```bat
 cd C:\laragon\www
-git clone https://github.com/khanaabidabdal/attendance-xml-manager.git
-cd attendance-xml-manager
+git clone https://github.com/khanaabidabdal/attendance-manager.git
+cd attendance-manager
 composer install --no-dev --optimize-autoloader
 copy .env.example .env
 php artisan key:generate
